@@ -1,31 +1,30 @@
 import 'package:flutter/material.dart';
 
-class IOSAndroidBottomBar extends StatefulWidget {
-  const IOSAndroidBottomBar({super.key});
-  @override
-  State<IOSAndroidBottomBar> createState() => _IOSAndroidBottomBarState();
-}
+class IOSAndroidBottomBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
 
-class _IOSAndroidBottomBarState extends State<IOSAndroidBottomBar> {
-  int _selectedIndex = 0;
-
-  final List<IconData> _icons = [
-    Icons.home_outlined,
-    Icons.credit_card_outlined,
-    Icons.bar_chart_outlined,
-    Icons.receipt_long_outlined,
-    Icons.account_circle_outlined,
-  ];
+  const IOSAndroidBottomBar({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    final List<IconData> icons = [
+      Icons.home_outlined,
+      Icons.credit_card_outlined,
+      Icons.account_balance_wallet,
+      Icons.account_circle_outlined,
+    ];
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 16),
       decoration: BoxDecoration(
         color: colors.primary,
-
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -36,14 +35,11 @@ class _IOSAndroidBottomBarState extends State<IOSAndroidBottomBar> {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(_icons.length, (index) {
-          bool isSelected = _selectedIndex == index;
+        children: List.generate(icons.length, (index) {
+          final bool isSelected = currentIndex == index;
+
           return GestureDetector(
-            onTap: () {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
+            onTap: () => onTap(index),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               padding: EdgeInsets.symmetric(
@@ -52,14 +48,14 @@ class _IOSAndroidBottomBarState extends State<IOSAndroidBottomBar> {
               ),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? colors.secondary.withValues(alpha: 0.2)
+                    ? colors.onPrimary.withValues(alpha: 0.9)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
-                _icons[index],
-                color: isSelected ? colors.secondary : colors.onPrimary,
-                size: isSelected ? 30 : 26,
+                icons[index],
+                color: isSelected ? colors.primary : colors.onPrimary,
+                size: isSelected ? 35 : 26,
               ),
             ),
           );

@@ -21,10 +21,12 @@ class CreditCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 120,
+      // On enlève la hauteur fixe et l'AspectRatio ici pour laisser le parent décider
+      // mais on met un padding interne pour garder la forme
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -32,44 +34,39 @@ class CreditCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: gradientColors.first.withValues(alpha: 0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
+        mainAxisSize:
+            MainAxisSize.min, // S'adapte au contenu pour éviter l'overflow
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔝 Ligne du haut (logo)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Icon(Icons.credit_card, color: Colors.white),
+              const Icon(Icons.contactless, color: Colors.white, size: 28),
               _buildBrandLogo(),
             ],
           ),
-
-          const Spacer(),
-
-          // 💳 Numéro de carte
+          const SizedBox(height: 20), // Espacement fixe plus petit
           Text(
             cardNumber,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               letterSpacing: 2,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.bold,
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          // 👤 Nom + Date
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _InfoColumn(label: 'CARD HOLDER', value: cardHolder),
+              _InfoColumn(label: 'HOLDER', value: cardHolder),
               _InfoColumn(label: 'EXPIRES', value: expiryDate),
             ],
           ),
@@ -78,35 +75,43 @@ class CreditCard extends StatelessWidget {
     );
   }
 
-  // 🏷️ Logo selon le type de carte
   Widget _buildBrandLogo() {
-    switch (brand) {
-      case CardBrand.visa:
-        return const Text(
-          'VISA',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        );
-      case CardBrand.mastercard:
-        return Row(
-          children: const [
-            CircleAvatar(radius: 10, backgroundColor: Colors.red),
-            SizedBox(width: 4),
-            CircleAvatar(radius: 10, backgroundColor: Colors.orange),
+    if (brand == CardBrand.visa) {
+      return const Text(
+        'VISA',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          fontStyle: FontStyle.italic,
+        ),
+      );
+    } else {
+      return SizedBox(
+        width: 35,
+        child: Stack(
+          children: [
+            CircleAvatar(
+              radius: 8,
+              backgroundColor: Colors.red.withValues(alpha: 0.8),
+            ),
+            Positioned(
+              left: 10,
+              child: CircleAvatar(
+                radius: 8,
+                backgroundColor: Colors.orange.withValues(alpha: 0.8),
+              ),
+            ),
           ],
-        );
+        ),
+      );
     }
   }
 }
 
-// 🔹 Sous-composant propre pour texte
 class _InfoColumn extends StatelessWidget {
   final String label;
   final String value;
-
   const _InfoColumn({required this.label, required this.value});
 
   @override
@@ -116,15 +121,17 @@ class _InfoColumn extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 10),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 9,
+          ),
         ),
-        const SizedBox(height: 4),
         Text(
           value,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ],

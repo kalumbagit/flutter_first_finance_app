@@ -6,103 +6,167 @@ class AnalytiquePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    // valeurs
-    final invest = 0.3;
-    final depense = 0.25;
-    final appro = 0.2;
-    final moyenne = 0.1;
+    // Valeurs optimisées pour la cohérence visuelle
+    const totalBalance = "\$430,000";
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          /// 🔵 COLONNE GAUCHE (Donut Chart)
+          /// 🔵 SECTION GRAPHIQUE (Gauche)
           Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                "Analyses",
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              Text(
+                "Vue d'ensemble",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[400],
+                  letterSpacing: 0.5,
+                ),
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: 110,
-                height: 110,
-                child: CustomPaint(
-                  painter: _DonutPainter(
-                    values: [invest, depense, appro, moyenne],
-                    colors: [
-                      Colors.purple,
-                      Colors.redAccent,
-                      Colors.blue,
-                      Colors.green,
-                    ],
-                  ),
-
-                  child: const Center(
-                    child: Text(
-                      "\$430K",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+              const SizedBox(height: 20),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    height: 120,
+                    child: CustomPaint(
+                      painter: _DonutPainter(
+                        values: [0.4, 0.25, 0.2, 0.1], // Proportions
+                        colors: [
+                          const Color(0xFF6366F1), // Indigo (Cartes)
+                          const Color(0xFFF43F5E), // Rose (Appro)
+                          const Color(0xFF0EA5E9), // Sky (Invest)
+                          const Color(0xFF10B981), // Emerald (Moyenne)
+                        ],
                       ),
                     ),
                   ),
-                ),
+                  Column(
+                    children: [
+                      Text(
+                        totalBalance,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      Text(
+                        "Total",
+                        style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
 
-          const SizedBox(width: 18),
+          const SizedBox(width: 32),
 
-          /// 🟣 COLONNE DROITE (Tout sur une ligne)
+          /// 🟣 SECTION STATISTIQUES (Droite)
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: const [
                 _StatLine(
-                  title: "Invest.",
-                  percent: 0.6,
-                  amount: "\$230K",
-                  color: Colors.purple,
+                  title: "Nbre de Card",
+                  amount: "124",
+                  percent: 0.75,
+                  color: Color(0xFF6366F1),
                 ),
-                SizedBox(height: 12),
+                SizedBox(height: 16),
                 _StatLine(
-                  title: "Dépense",
-                  percent: 0.25,
-                  amount: "\$120K",
-                  color: Colors.redAccent,
-                ),
-                SizedBox(height: 12),
-                _StatLine(
-                  title: "Appro.",
-                  percent: 0.10,
+                  title: "Approvision.",
                   amount: "\$80K",
-                  color: Colors.blue,
+                  percent: 0.45,
+                  color: Color(0xFFF43F5E),
                 ),
-                SizedBox(height: 12),
+                SizedBox(height: 16),
                 _StatLine(
-                  title: "Moy.",
-                  percent: 0.03,
-                  amount: "\$15K",
-                  color: Colors.green,
+                  title: "Utilisation Moy.",
+                  amount: "64%",
+                  percent: 0.64,
+                  color: Color(0xFF10B981),
+                ),
+                SizedBox(height: 16),
+                _StatLine(
+                  title: "Investissement",
+                  amount: "\$230K",
+                  percent: 0.90,
+                  color: Color(0xFF0EA5E9),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StatLine extends StatelessWidget {
+  final String title;
+  final String amount;
+  final double percent;
+  final Color color;
+
+  const _StatLine({
+    required this.title,
+    required this.amount,
+    required this.percent,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[500],
+              ),
+            ),
+            Text(
+              amount,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: percent,
+            minHeight: 6,
+            backgroundColor: color.withOpacity(0.1),
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -116,77 +180,28 @@ class _DonutPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final startAngle = -pi / 2;
-    double currentAngle = startAngle;
+    double startAngle = -pi / 2;
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.butt;
+      ..strokeWidth = 14
+      ..strokeCap = StrokeCap.round; // Soft edges
 
     for (int i = 0; i < values.length; i++) {
       final sweepAngle = 2 * pi * values[i];
+      // On réduit un peu le sweepAngle pour créer un petit espacement "Premium"
       paint.color = colors[i];
-      canvas.drawArc(rect, currentAngle, sweepAngle, false, paint);
-      currentAngle += sweepAngle;
-    }
-
-    // partie vide
-    if (values.reduce((a, b) => a + b) < 1) {
-      paint.color = Colors.grey.shade200;
-      final remaining = 1 - values.reduce((a, b) => a + b);
-      canvas.drawArc(rect, currentAngle, 2 * pi * remaining, false, paint);
+      canvas.drawArc(
+        rect.deflate(paint.strokeWidth / 2),
+        startAngle + 0.05,
+        sweepAngle - 0.1,
+        false,
+        paint,
+      );
+      startAngle += sweepAngle;
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
-}
-
-class _StatLine extends StatelessWidget {
-  final String title;
-  final double percent;
-  final String amount;
-  final Color color;
-
-  const _StatLine({
-    required this.title,
-    required this.percent,
-    required this.amount,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 65,
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ),
-        Expanded(
-          child: LinearProgressIndicator(
-            value: percent,
-            minHeight: 4,
-            backgroundColor: color.withValues(alpha: 0.15),
-            valueColor: AlwaysStoppedAnimation(color),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(amount, style: const TextStyle(fontSize: 10)),
-        const SizedBox(width: 4),
-        Text(
-          "${(percent * 100).toInt()}%",
-          style: const TextStyle(fontSize: 10),
-        ),
-      ],
-    );
-  }
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }

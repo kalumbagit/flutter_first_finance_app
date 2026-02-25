@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _IntroSlide {
   final String title;
@@ -50,14 +51,23 @@ class _IntroState extends State<Intro> {
     ),
   ];
 
-  void _nextPage() {
+  Future<void> _nextPage() async {
     if (_currentIndex < _slides.length - 1) {
       _controller.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
-      Navigator.pushReplacementNamed(context, '/home');
+      // 1. Marquer que l'utilisateur a vu l'intro
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('is_first_time', false);
+
+      // 2. Vérifier si le widget est toujours "monté" avant de naviguer
+      // (Bonne pratique pro pour éviter des erreurs si l'utilisateur quitte vite)
+      if (!mounted) return;
+
+      // 3. Rediriger vers l'authentification
+      Navigator.pushReplacementNamed(context, '/auth');
     }
   }
 
@@ -139,7 +149,11 @@ class _IntroSlideView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(slide.imagePath, height: 240, fit: BoxFit.contain),
+          Image(
+            image: AssetImage(slide.imagePath),
+            height: 240,
+            fit: BoxFit.contain,
+          ), // ✅ on utilise .image pour éviter de charger plusieurs fois l'image
           const SizedBox(height: 32),
           Text(
             slide.title,
